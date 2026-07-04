@@ -1,0 +1,37 @@
+series_request:
+  premise: >-
+    A humiliated ops intern at a glittering crypto trading empire is secretly
+    GHOST — the anonymous whale whose wallet is the only thing keeping the
+    firm solvent. The firm that mops floors with her by day prays to her
+    wallet by night, and nobody knows. When the founder's family, who framed
+    her brother for the exploit they committed, starts hunting the Whale's
+    identity, she stops defending their solvency and starts unwinding it —
+    one position at a time, from the bathroom stall of their own building.
+  working_title: "GHOST WHALE"
+  slug: ghost-whale
+  target_platform: "TikTok/Reels/Shorts vertical"
+  episode_count: 8
+  episode_duration_seconds: 60
+  clip_grid_seconds: 15
+  aspect_ratio: "9:16"
+  genre: "revenge thriller / hidden-identity corporate drama"
+  tone: "cold, precise, dopamine-forward; power-fantasy with moral weight"
+  audience: "crypto-native vertical-drama viewers; CT power-fantasy demo; Billions/underdog-revenge appetite without the IP"
+  style_references:
+    [
+      "neon-noir finance-thriller grammar (traits extracted, zero direct copies)",
+    ]
+  visual_style: "cinematic photoreal, anamorphic shallow DOF, neon-noir: obsidian glass, steel blue, terminal green on near-black, one warm amber practical per scene"
+  audio_style: "sub-heavy pulse score, sound design over music, one recurring 5-note Ghost motif; ElevenLabs VO, Suno cues"
+  language: "English"
+  dialogue_density: low
+  character_count: 4
+  generation_budget: "unknown pre-signoff — Higgsfield unauthenticated; estimate section carries reason + cap proposal"
+  hard_constraints:
+    - "no real exchanges/protocols/logos/public figures; fictional tickers only"
+    - "all screens generated BLANK; every number/ticker comped in post (P1)"
+    - "the Architect is never shown: text/voice only, season-2 seed"
+    - "photoreal identity drift is the #1 QC risk: FLF anchors + strong refs mandatory"
+  approval_mode: "series-signoff then produce all"
+  monetization_breaks: [4]
+  assumptions_labeled: true

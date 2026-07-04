@@ -1,0 +1,59 @@
+{
+  "episode": 1,
+  "conditioning": "A:start-frame-i2v (G2 pilot A/B pending on c03)",
+  "clips": [
+    {
+      "clip": "c01",
+      "time": "0:00-0:15",
+      "start_frame": "c01-start-v1.png",
+      "elements": ["@marcus-halcyon", "@halcyon-floor-70"],
+      "camera": "locked-axis slow push-in along desk rows",
+      "motion_summary": "Marcus turns from glass, one step, hand drags down mouth; bokeh panic",
+      "lighting": "dusk steel-blue + single amber corner lamp on face",
+      "hero": false,
+      "dialogue_words": 7,
+      "prompt_refs": ["panel-prompts.md#c01", "script.md#clip-1"]
+    },
+    {
+      "clip": "c02",
+      "time": "0:15-0:30",
+      "start_frame": "c02-start-v1.png",
+      "elements": [
+        "@noa-reyes",
+        "@halcyon-floor-70",
+        "@stall-4b",
+        "@burner-and-cold-card"
+      ],
+      "camera": "floor trace, then LOCKED center-frame liturgy in stall",
+      "motion_summary": "wipe/stand/exit; card slide, burner wake, single thumb tap, half-second eye close",
+      "lighting": "steel-blue floor; stall cold downlight + green glow (light only, comped)",
+      "hero": false,
+      "dialogue_words": 9,
+      "prompt_refs": ["panel-prompts.md#c02", "script.md#clip-2"]
+    },
+    {
+      "clip": "c03",
+      "time": "0:30-0:45",
+      "start_frame": "c03-start-v1.png",
+      "elements": ["@noa-reyes", "@halcyon-floor-70"],
+      "camera": "single tracking move with her against celebration current",
+      "motion_summary": "corridor exit; unison phone-buzz swell in bokeh; walk unseen; kneel; resume wiping",
+      "lighting": "dusk floor + phone-candle bokeh + rolling green wash (post overlay)",
+      "hero": true,
+      "dialogue_words": 11,
+      "prompt_refs": ["panel-prompts.md#c03", "script.md#clip-3"]
+    },
+    {
+      "clip": "c04",
+      "time": "0:45-1:00",
+      "start_frame": "c04-start-v1.png",
+      "elements": ["@vera-halcyon", "@noa-reyes", "@halcyon-floor-70"],
+      "camera": "locked symmetrical creep-in; hard cut to static badge insert",
+      "motion_summary": "leash line with 5-degree tilt; insert: thumb frozen on grey badge, one beat, cut at 0:58",
+      "lighting": "amber/steel split on Vera; insert steel-blue",
+      "hero": false,
+      "dialogue_words": 24,
+      "prompt_refs": ["panel-prompts.md#c04", "script.md#clip-4"]
+    }
+  ]
+}

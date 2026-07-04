@@ -1,0 +1,5 @@
+ep,clip,speaker,line,ipa,facs,direction,vo_file
+1,c01,MARCUS,"Where is he. Where's our Whale?","/wɛɹ ɪz hiː | wɛɹz aʊɚ weɪl/","AU1+AU4, AU15, AU25","low, to no one, at the glass",vo/ep01/c1-marcus.wav
+1,c02,TRADER,"We're dead. Cascade hits the vaults in four minutes.","/wɪɹ dɛd | kæsˈkeɪd hɪts ðə vɒlts ɪn fɔːɹ ˈmɪnɪts/","n/a (V.O.)","through the stall wall, cracking",vo/ep01/c2-trader.wav
+1,c03,FLOOR LEAD,"He's in— the Whale is in! Buy wall! We're saved!","/hiːz ɪn | ðə weɪl ɪz ɪn | baɪ wɔːl | wɪɹ seɪvd/","n/a (V.O.)","breaking into a laugh",vo/ep01/c3-floorlead.wav
+1,c04,VERA,"Whoever you are — Halcyon doesn't owe you gratitude. We owe you a leash. We're going to find you.","/huːˈɛvɚ juː ɑːɹ | ˈhælsiən ˈdʌznt oʊ juː ˈɡɹætɪtuːd | wiː oʊ juː ə liːʃ | wɪɹ ˈɡoʊɪŋ tə faɪnd juː/","AU12 no AU6, 5deg tilt, AU2 flash","to the floor, smiling",vo/ep01/c4-vera.wav

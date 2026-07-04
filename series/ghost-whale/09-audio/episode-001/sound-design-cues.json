@@ -1,0 +1,115 @@
+{
+  "episode": 1,
+  "cues": [
+    {
+      "t": "0:00",
+      "cue_id": "sfx-floor-panic-bed",
+      "layer": "bed",
+      "diegetic": true,
+      "note": "murmur/chairs/phones; continuous through c1, wall-muffled into c2 floor beat"
+    },
+    {
+      "t": "0:08",
+      "cue_id": "MT-PULSE",
+      "layer": "score",
+      "diegetic": false,
+      "note": "sub pulse enters low; ducks under Marcus line"
+    },
+    {
+      "t": "0:14",
+      "cue_id": "sfx-glass-room-tone",
+      "layer": "amb",
+      "diegetic": true,
+      "note": "held frame breath room"
+    },
+    {
+      "t": "0:19",
+      "cue_id": "sfx-stall-room-tone",
+      "layer": "amb",
+      "diegetic": true,
+      "note": "HARD ambience cut into stall — the one audible seam, by design"
+    },
+    {
+      "t": "0:22",
+      "cue_id": "sfx-card-slide",
+      "layer": "fx",
+      "diegetic": true,
+      "note": "steel card from badge holder; close, dry"
+    },
+    {
+      "t": "0:27",
+      "cue_id": "sfx-single-tap",
+      "layer": "fx",
+      "diegetic": true,
+      "note": "THE tap; nothing else in the frame of sound"
+    },
+    {
+      "t": "0:27.2",
+      "cue_id": "GHOST-MOTIF-2note",
+      "layer": "score",
+      "diegetic": false,
+      "note": "2-note tease lands ON tap, then cut to silence"
+    },
+    {
+      "t": "0:30",
+      "cue_id": "sfx-unison-buzz",
+      "layer": "fx-signature",
+      "diegetic": true,
+      "note": "layered phone-buzz swell, half-second sync; series signature, build once reuse all season"
+    },
+    {
+      "t": "0:32",
+      "cue_id": "GHOST-MOTIF-full",
+      "layer": "score",
+      "diegetic": false,
+      "note": "full 5-note premiere over sub swell; resolves into MT-PULSE"
+    },
+    {
+      "t": "0:33",
+      "cue_id": "sfx-crowd-relief-roar",
+      "layer": "bed",
+      "diegetic": true,
+      "note": "gasp -> open shouting; embraces; one cork at 0:41"
+    },
+    {
+      "t": "0:43",
+      "cue_id": "sfx-cloth-wipe",
+      "layer": "fx",
+      "diegetic": true,
+      "note": "her strokes foreground-dry against the roar bokeh"
+    },
+    {
+      "t": "0:45",
+      "cue_id": "sfx-allhands-silence-bed",
+      "layer": "bed",
+      "diegetic": true,
+      "note": "roar decays fast; total floor silence under Vera"
+    },
+    {
+      "t": "0:52",
+      "cue_id": "sfx-chair-creak-distant",
+      "layer": "fx",
+      "diegetic": true,
+      "note": "one creak inside the silence"
+    },
+    {
+      "t": "0:57",
+      "cue_id": "GHOST-MOTIF-ghostnote",
+      "layer": "score",
+      "diegetic": false,
+      "note": "2 notes detuned, barely there, ON the badge insert; answers her threat"
+    },
+    {
+      "t": "0:58",
+      "cue_id": "hard-out",
+      "layer": "mix",
+      "diegetic": false,
+      "note": "smash to black, full stop; no riser (silence doctrine)"
+    }
+  ],
+  "spaces": {
+    "halcyon-floor-70": "large glass room, short bright reflections, wide stereo",
+    "stall-4b": "tight dry booth, close mono-ish, wall-muffled exterior bleed"
+  },
+  "silence_semantics": "silence = Ghost's presence; the floor is loud when it worships and silent when it hunts"
+}

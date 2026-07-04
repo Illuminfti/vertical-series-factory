@@ -1,10 +1,10 @@
 {
   "version": 1,
-  "updated": "2026-07-04T20:05:37Z",
+  "updated": "2026-07-04T20:23:44Z",
   "series": {
     "ghost-whale": {
       "title": "GHOST WHALE",
-      "status": "briefed",
+      "status": "boarded",
       "root": "series/ghost-whale",
       "adopted": false,
       "episode_count": 8,

@@ -1,7 +1,7 @@
 {
   "slug": "ghost-whale",
   "title": "GHOST WHALE",
-  "state": "briefed",
+  "state": "boarded",
   "created": "2026-07-04T20:05:37Z",
   "episode_count": 8,
   "episode_duration_seconds": 60,
@@ -9,7 +9,8 @@
   "last_successful_gate": null,
   "gates": {
     "A_series_signoff": {
-      "status": "not_reached"
+      "status": "packet_ready",
+      "evidence": "/home/ubuntu/vertical-series-factory/series/ghost-whale/SIGNOFF_PACKET.md"
     },
     "B_production_scope": {
       "status": "not_reached"
@@ -21,5 +22,5 @@
   },
   "owner_gates_log": [],
   "blockers": [],
-  "updated": "2026-07-04T20:05:37Z"
+  "updated": "2026-07-04T20:23:45Z"
 }

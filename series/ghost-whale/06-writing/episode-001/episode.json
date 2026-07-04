@@ -1,0 +1,61 @@
+{
+  "episode": 1,
+  "title": "The Intern Who Owns You",
+  "logline": "Cascade night: the firm prays to its anonymous whale while the intern they humiliate reverses the crash with one tap from a bathroom stall — and the COO answers salvation with a manhunt.",
+  "setting": ["halcyon-floor-70", "stall-4b"],
+  "cast": ["noa-reyes", "vera-halcyon", "marcus-halcyon"],
+  "hook_type": "hidden power/wealth flex",
+  "hook_0_2s": "trading floor mid-collapse, a voice breaking on 'Where's our Whale?'",
+  "cliffhanger_verbatim": "VERA (to the floor, smiling): \"Whoever you are — Halcyon doesn't owe you gratitude. We owe you a leash. We're going to find you.\"",
+  "midpoint_turn": "salvation arrives and only the audience knows its name",
+  "next_episode_pressure": "the hunt gets a bounty and a hungry analyst",
+  "canon_source": "series-bible.md engine; continuity-ledger canon_events ep0",
+  "state": "boarded",
+  "clips": [
+    {
+      "clip": "c01",
+      "time": "0:00-0:15",
+      "beat": "cascade panic; Marcus prays at the glass",
+      "visual": "red-bleeding blank screens (comped), skyline dusk, panic floor",
+      "audio": "panic bed, phones, MT-PULSE low",
+      "retention_function": "hook",
+      "elements": ["@marcus-halcyon", "@halcyon-floor-70"],
+      "hero": false
+    },
+    {
+      "clip": "c02",
+      "time": "0:15-0:30",
+      "beat": "Noa invisible; spilled coffee; Cold Ritual, one tap",
+      "visual": "steel-blue servility to ritual center-frame, terminal green on face",
+      "audio": "near-silence, room tone, card tap",
+      "retention_function": "friction",
+      "elements": [
+        "@noa-reyes",
+        "@halcyon-floor-70",
+        "@stall-4b",
+        "@burner-and-cold-card"
+      ],
+      "hero": false
+    },
+    {
+      "clip": "c03",
+      "time": "0:30-0:45",
+      "beat": "unison buzz; WHALE BUYS; Noa walks unseen through worship",
+      "visual": "buzz swell, green reversal glow (comped), her wake through celebrating backs",
+      "audio": "GHOST motif first full statement, relief roar",
+      "retention_function": "spike",
+      "elements": ["@noa-reyes", "@halcyon-floor-70"],
+      "hero": true
+    },
+    {
+      "clip": "c04",
+      "time": "0:45-1:00",
+      "beat": "Vera's leash declaration; Noa's thumb pauses on her badge",
+      "visual": "amber-side Vera centered/symmetric; end insert on Noa's hand",
+      "audio": "floor silence under one voice; motif ghost-note on the freeze",
+      "retention_function": "button",
+      "elements": ["@vera-halcyon", "@noa-reyes", "@halcyon-floor-70"],
+      "hero": false
+    }
+  ]
+}

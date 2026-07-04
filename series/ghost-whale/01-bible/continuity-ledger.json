@@ -1,0 +1,142 @@
+{
+  "canon_events": [
+    {
+      "ep": 0,
+      "fact": "18 months ago: PRISM exploit drained $40M from Halcyon client vaults; Ruben Reyes (Halcyon security engineer) convicted, serving 8 years; exploit was actually signed from Marcus Halcyon's terminal",
+      "immutable": true
+    },
+    {
+      "ep": 0,
+      "fact": "Noa built the GHOST wallet from Ruben's recovery seed + 18 months of ruthless trading; it now backstops Halcyon's flagship vault solvency",
+      "immutable": true
+    }
+  ],
+  "character_state": {
+    "noa-reyes": {
+      "emotional": "controlled fury under servility",
+      "knows": ["she is GHOST", "Ruben is innocent (belief, no proof yet)"],
+      "wants": "proof + Ruben free + Halcyon unwound without burning depositors",
+      "last_seen_ep": 0
+    },
+    "vera-halcyon": {
+      "emotional": "polite predation",
+      "knows": [
+        "firm is whale-dependent",
+        "(ep4+, audience-only) archive access anomaly"
+      ],
+      "wants": "find and leash the Whale; protect the family name over the family",
+      "last_seen_ep": 0
+    },
+    "eli-chen": {
+      "emotional": "earnest, hungry to matter",
+      "knows": ["flow-timing analysis method"],
+      "wants": "recognition; later, the truth more than the win",
+      "last_seen_ep": 0
+    },
+    "marcus-halcyon": {
+      "emotional": "public messiah, private rot",
+      "knows": ["he signed PRISM", "who taught him (Architect)"],
+      "wants": "survive to the next raise",
+      "last_seen_ep": 0
+    }
+  },
+  "revealed_secrets": [],
+  "unresolved_hooks": [
+    {
+      "planted_ep": 1,
+      "hook": "Cold Ritual = device is identity",
+      "echo_line": "one device, one place, one tap",
+      "pays_off_ep": 8
+    },
+    {
+      "planted_ep": 1,
+      "hook": "Vera's leash declaration",
+      "echo_line": "We owe you a leash.",
+      "pays_off_ep": 8
+    },
+    {
+      "planted_ep": 3,
+      "hook": "Ruben's watch in the evidence box",
+      "echo_line": "Policy. You'll get it back when we trust you.",
+      "pays_off_ep": 7
+    },
+    {
+      "planted_ep": 4,
+      "hook": "PRISM signed from Marcus's terminal",
+      "echo_line": "terminal HAL-EXEC-01",
+      "pays_off_ep": 7
+    },
+    {
+      "planted_ep": 4,
+      "hook": "Vera closes the file (audience-only)",
+      "echo_line": "",
+      "pays_off_ep": 8
+    },
+    {
+      "planted_ep": 8,
+      "hook": "the Architect: 'Finally. Your move.'",
+      "echo_line": "",
+      "pays_off_ep": null
+    }
+  ],
+  "visual_locks": {
+    "noa-reyes": [
+      "off-center in office frames, center-framed only as Ghost",
+      "grey badge eps 1-2, RED badge eps 3-7",
+      "hair always tied in office, loose only in ritual/home frames"
+    ],
+    "vera-halcyon": [
+      "black badge",
+      "monochrome tailoring, one platinum cuff",
+      "always the amber-lit side of frame until ep 8"
+    ],
+    "the-architect": [
+      "NEVER shown: no face, body, silhouette, hands, or voice; blank message plates only (P7)"
+    ]
+  },
+  "prop_state": {
+    "ruben-watch": {
+      "state": "on Noa's wrist",
+      "since_ep": 0,
+      "visible_wound_until_ep": null
+    },
+    "red-badge": {
+      "state": "not yet issued",
+      "since_ep": 0,
+      "visible_wound_until_ep": null
+    },
+    "burner-and-cold-card": {
+      "state": "taped inside badge holder; ritual use only",
+      "since_ep": 0,
+      "visible_wound_until_ep": null
+    },
+    "vault-countdown-board": {
+      "state": "lobby, 90-day cycles, comped in post",
+      "since_ep": 0,
+      "visible_wound_until_ep": null
+    }
+  },
+  "location_state": {
+    "halcyon-floor-70": "flagship trading floor, obsidian glass, skyline wall",
+    "stall-4b": "70th-floor bathroom, last stall — the Ghost chapel",
+    "halcyon-lobby": "vault countdown boards, badge gates, caste choreography",
+    "noa-studio": "one-room flat; the only warm-lit set she owns"
+  },
+  "promises": [
+    {
+      "ep": 1,
+      "promise": "every episode: Ghost moves, world reacts",
+      "deadline_ep": null
+    },
+    {
+      "ep": 1,
+      "promise": "every humiliation boomerangs with receipts",
+      "deadline_ep": 8
+    },
+    {
+      "ep": 4,
+      "promise": "depositors will not be collateral",
+      "deadline_ep": 8
+    }
+  ]
+}

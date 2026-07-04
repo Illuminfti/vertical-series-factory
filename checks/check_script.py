@@ -34,9 +34,10 @@ def main():
     if not cliff:
         fails.append("META: missing verbatim cliffhanger")
     elif a.beat_sheet:
-        bs = open(a.beat_sheet).read()
+        norm = lambda s: re.sub(r"\s+", " ", s)
+        bs = norm(open(a.beat_sheet).read())
         quoted = re.findall(r'"([^"]{10,})"', cliff.group(1))
-        if quoted and not any(q in bs for q in quoted):
+        if quoted and not any(norm(q) in bs for q in quoted):
             fails.append("cliffhanger line not found verbatim in beat sheet")
 
     clips = re.split(r"\n## CLIP (\d+) ", text)
