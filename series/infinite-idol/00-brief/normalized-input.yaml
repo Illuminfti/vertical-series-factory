@@ -1,0 +1,38 @@
+# Backfilled intake (adopted instance — reconstructed 2026-07-04 from
+# pipeline/PLAN.md, season/beat-sheet.md, WEEB-DOCTRINE.md; owner decisions
+# were made through the original Phase-0 grill, not this file)
+series_request:
+  premise: >-
+    An amnesiac idol wakes outside the biggest arena in existence and learns
+    fan devotion is literal life-support: run out and you are erased from
+    reality and memory. She is already the most famous rookie alive — last week
+    she tackled the untouchable Senpai and made him blush — and she remembers
+    none of it, because someone powerful tried to delete her and failed.
+    Season 1: assemble two broken elite idols, climb a rigged tournament, and
+    make whoever erased her watch her win. (LN Volume 1 "Awakening" adaptation.)
+  working_title: "INFINITE IDOL"
+  slug: infinite-idol
+  target_platform: "TikTok/Reels/Shorts vertical"
+  episode_count: 48
+  episode_duration_seconds: 75
+  clip_grid_seconds: 15
+  aspect_ratio: "9:16"
+  genre: "idol death-game drama / mystery"
+  tone: "anime-primetime; survival-glamour; earnest with teeth"
+  audience: "anime-native vertical-drama viewers; idol-genre literate"
+  style_references:
+    ["LN source illustrations (adapted, not copied — DESIGN-CANON overrides)"]
+  visual_style: "polished modern 2D anime, cel shading, cinematic bloom (WEEB-DOCTRINE)"
+  audio_style: "J-pop OST motifs (Suno), ElevenLabs VO, per-character mix doctrine"
+  language: "English dialogue, Japanese-inflected world"
+  dialogue_density: medium
+  character_count: 8
+  generation_budget: "PLAN §9: mixed tier ~15000 cr base, cap $1700, hero reroll reserve 1500 cr"
+  hard_constraints:
+    - "seifuku lock is series canon (owner fiat); LN streetwear look BANNED from generation"
+    - "Senpai face never shown (P7 avoid-string every appearance)"
+    - "R9: no fan-count on any surface; R11: Fading depicted at Dimming/Flickering only"
+    - "structure of season/beat-sheet.md is law post-G1"
+  approval_mode: "series-signoff then produce all (G1 approved 2026-07-03; G2 pilot A/B gate before batch)"
+  monetization_breaks: [10, 25, 40]
+  assumptions_labeled: false
