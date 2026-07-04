@@ -1,0 +1,25 @@
+{
+  "slug": "ghost-whale",
+  "title": "GHOST WHALE",
+  "state": "briefed",
+  "created": "2026-07-04T20:05:37Z",
+  "episode_count": 8,
+  "episode_duration_seconds": 60,
+  "clips_per_episode": 4,
+  "last_successful_gate": null,
+  "gates": {
+    "A_series_signoff": {
+      "status": "not_reached"
+    },
+    "B_production_scope": {
+      "status": "not_reached"
+    },
+    "C_publish": {
+      "status": "not_reached",
+      "scope": "draft-only, never send"
+    }
+  },
+  "owner_gates_log": [],
+  "blockers": [],
+  "updated": "2026-07-04T20:05:37Z"
+}

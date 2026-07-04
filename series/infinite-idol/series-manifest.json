@@ -1,0 +1,29 @@
+{
+  "slug": "infinite-idol",
+  "title": "INFINITE IDOL",
+  "state": "adopted",
+  "created": "2026-07-04T20:05:37Z",
+  "adopted_root": "/home/ubuntu/infinite-idol-series",
+  "episode_count": 48,
+  "episode_duration_seconds": 75,
+  "clips_per_episode": 5,
+  "last_successful_gate": "G1 (beat sheet + design canon + cast sheets, 2026-07-03)",
+  "gates": {
+    "A_series_signoff": {
+      "status": "approved",
+      "evidence": "infinite-idol-series/characters/DESIGN-CANON.md gate log"
+    },
+    "B_production_scope": {
+      "status": "blocked"
+    },
+    "C_publish": {
+      "status": "not_reached",
+      "scope": "draft-only, never send"
+    }
+  },
+  "owner_gates_log": [],
+  "blockers": [
+    "Higgsfield unauthenticated; tokens ~2026-07-16. ElevenLabs key pending."
+  ],
+  "updated": "2026-07-04T20:05:37Z"
+}

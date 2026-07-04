@@ -1,0 +1,111 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "vsf/qc-report",
+  "title": "QC report (12-qc/episode-NNN/qc-report.json)",
+  "type": "object",
+  "required": [
+    "target",
+    "stage",
+    "verdict",
+    "categories",
+    "reviewed_at",
+    "reviewer"
+  ],
+  "properties": {
+    "target": {
+      "type": "string",
+      "description": "epNN | epNN-cNN | file path"
+    },
+    "stage": {
+      "type": "string",
+      "enum": ["script", "storyboard", "reference", "clip", "mix", "final"]
+    },
+    "verdict": {
+      "type": "string",
+      "enum": ["PASS", "REJECT", "ESCALATE"],
+      "description": "default verdict is REJECT; PASS must be earned"
+    },
+    "reviewer": {
+      "type": "string",
+      "description": "model/human lane that reviewed the actual artifact"
+    },
+    "reviewed_at": { "type": "string", "format": "date-time" },
+    "artifact_inspected": {
+      "type": "boolean",
+      "description": "true only if the reviewer opened the real file, not a description of it"
+    },
+    "categories": {
+      "type": "object",
+      "required": ["story", "continuity", "visual", "audio", "technical"],
+      "properties": {
+        "story": {
+          "$ref": "#/$defs/cat",
+          "description": "hook, stakes, beat_progression, cliffhanger"
+        },
+        "continuity": {
+          "$ref": "#/$defs/cat",
+          "description": "character_identity, wardrobe, relationships, timeline"
+        },
+        "visual": {
+          "$ref": "#/$defs/cat",
+          "description": "style_lock, phone_readability, artifact_control, text_watermark_absent"
+        },
+        "audio": {
+          "$ref": "#/$defs/cat",
+          "description": "dialogue_clear, no_clipping, sync"
+        },
+        "technical": {
+          "$ref": "#/$defs/cat",
+          "description": "file_exists, duration_verified, dimensions_verified, receipts_exist"
+        }
+      }
+    },
+    "instant_reject_flags": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "enum": [
+          "identity_drift",
+          "obscured_character_violation",
+          "text_leakage",
+          "anatomy_failure",
+          "staging_contradiction",
+          "canon_breach",
+          "aspect_defect",
+          "generic_slop",
+          "style_doctrine_breach"
+        ]
+      }
+    },
+    "rejects": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["clip", "reasons", "prompt_fix"],
+        "properties": {
+          "clip": { "type": "string" },
+          "reasons": { "type": "array", "items": { "type": "string" } },
+          "prompt_fix": {
+            "type": "string",
+            "description": "appended to regen as CRITICAL CORRECTIONS"
+          }
+        }
+      }
+    },
+    "version": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 3,
+      "description": "3 = escalate to owner with all versions"
+    }
+  },
+  "$defs": {
+    "cat": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "string",
+        "enum": ["pass", "fail", "n/a"]
+      }
+    }
+  }
+}

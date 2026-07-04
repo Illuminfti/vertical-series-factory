@@ -1,0 +1,74 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "vsf/series-request",
+  "title": "Normalized series request (00-brief/normalized-input.yaml)",
+  "type": "object",
+  "required": [
+    "premise",
+    "working_title",
+    "slug",
+    "target_platform",
+    "episode_count",
+    "episode_duration_seconds",
+    "aspect_ratio",
+    "genre",
+    "tone",
+    "audience",
+    "visual_style",
+    "language",
+    "approval_mode"
+  ],
+  "properties": {
+    "premise": { "type": "string", "minLength": 20 },
+    "working_title": { "type": "string" },
+    "slug": { "type": "string", "pattern": "^[a-z0-9][a-z0-9-]{1,48}$" },
+    "target_platform": { "type": "string" },
+    "episode_count": { "type": "integer", "minimum": 1, "maximum": 200 },
+    "episode_duration_seconds": {
+      "type": "integer",
+      "minimum": 15,
+      "maximum": 180,
+      "description": "must be a multiple of clip_grid_seconds"
+    },
+    "clip_grid_seconds": { "type": "integer", "default": 15 },
+    "aspect_ratio": {
+      "type": "string",
+      "enum": ["9:16", "16:9", "1:1", "4:5"]
+    },
+    "genre": { "type": "string" },
+    "tone": { "type": "string" },
+    "audience": { "type": "string" },
+    "style_references": {
+      "type": "array",
+      "items": { "type": "string" },
+      "description": "traits get extracted into an original style map; never copied"
+    },
+    "visual_style": { "type": "string" },
+    "audio_style": { "type": "string" },
+    "language": { "type": "string" },
+    "dialogue_density": { "type": "string", "enum": ["low", "medium", "high"] },
+    "character_count": { "type": ["integer", "string"] },
+    "generation_budget": {
+      "type": "string",
+      "description": "credits/time/money limit; 'unknown' allowed pre-signoff"
+    },
+    "hard_constraints": { "type": "array", "items": { "type": "string" } },
+    "approval_mode": {
+      "type": "string",
+      "enum": [
+        "series-signoff then produce all",
+        "episode-1 signoff then scale",
+        "per-episode signoff"
+      ]
+    },
+    "monetization_breaks": {
+      "type": "array",
+      "items": { "type": "integer" },
+      "description": "episode numbers where reveal-peaks land"
+    },
+    "assumptions_labeled": {
+      "type": "boolean",
+      "description": "true when operator filled the contract from a short prompt; every inference must be in assumptions.md"
+    }
+  }
+}

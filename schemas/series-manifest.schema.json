@@ -1,0 +1,80 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "vsf/series-manifest",
+  "title": "Series instance manifest (series/<slug>/series-manifest.json)",
+  "type": "object",
+  "required": ["slug", "title", "state", "created", "episode_count", "gates"],
+  "properties": {
+    "slug": { "type": "string" },
+    "title": { "type": "string" },
+    "state": {
+      "type": "string",
+      "enum": [
+        "briefed",
+        "bibled",
+        "cast_locked",
+        "slated",
+        "scripted",
+        "boarded",
+        "signed_off",
+        "producing",
+        "qc",
+        "packaged",
+        "released",
+        "adopted"
+      ]
+    },
+    "created": { "type": "string" },
+    "updated": { "type": "string" },
+    "adopted_root": {
+      "type": "string",
+      "description": "set for pre-factory productions; native layout + bridge.md apply"
+    },
+    "episode_count": { "type": "integer" },
+    "episode_duration_seconds": { "type": "integer" },
+    "clips_per_episode": { "type": "integer" },
+    "last_successful_gate": { "type": ["string", "null"] },
+    "gates": {
+      "type": "object",
+      "properties": {
+        "A_series_signoff": { "$ref": "#/$defs/gate" },
+        "B_production_scope": { "$ref": "#/$defs/gate" },
+        "C_publish": { "$ref": "#/$defs/gate" }
+      }
+    },
+    "owner_gates_log": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["gate", "ruling", "date"],
+        "properties": {
+          "gate": { "type": "string" },
+          "ruling": { "type": "string" },
+          "date": { "type": "string" }
+        }
+      }
+    },
+    "blockers": { "type": "array", "items": { "type": "string" } }
+  },
+  "$defs": {
+    "gate": {
+      "type": "object",
+      "required": ["status"],
+      "properties": {
+        "status": {
+          "type": "string",
+          "enum": [
+            "not_reached",
+            "packet_ready",
+            "approved",
+            "denied",
+            "blocked"
+          ]
+        },
+        "scope": { "type": "string" },
+        "approved_at": { "type": "string" },
+        "evidence": { "type": "string" }
+      }
+    }
+  }
+}

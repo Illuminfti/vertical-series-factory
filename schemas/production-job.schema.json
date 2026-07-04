@@ -1,0 +1,112 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "vsf/production-job",
+  "title": "Generation job + receipt (10-video/episode-NNN/jobs.json rows; production-ledger.jsonl rows)",
+  "type": "object",
+  "required": [
+    "job_kind",
+    "target",
+    "tool",
+    "model",
+    "params",
+    "prompt_hash",
+    "status"
+  ],
+  "properties": {
+    "job_kind": {
+      "type": "string",
+      "enum": [
+        "upload",
+        "image",
+        "clip",
+        "vo",
+        "music",
+        "sfx",
+        "mix",
+        "assembly",
+        "cost_preflight"
+      ]
+    },
+    "target": { "type": "string", "description": "epNN-cNN | asset slug" },
+    "tool": {
+      "type": "string",
+      "enum": [
+        "higgsfield-cli",
+        "higgsfield-mcp",
+        "gpt-image-2",
+        "elevenlabs",
+        "suno",
+        "ffmpeg",
+        "other"
+      ]
+    },
+    "model": { "type": "string" },
+    "params": {
+      "type": "object",
+      "properties": {
+        "duration": { "type": "integer" },
+        "aspect_ratio": { "type": "string" },
+        "resolution": { "type": "string" },
+        "mode": { "type": "string" },
+        "generate_audio": { "type": "boolean" }
+      }
+    },
+    "prompt_hash": {
+      "type": "string",
+      "description": "sha256 of the exact prompt text"
+    },
+    "reference_hashes": {
+      "type": "array",
+      "items": { "type": "string" },
+      "description": "sha256 per attached reference; uploads cached by path+sha256, never filename"
+    },
+    "upload_ids": { "type": "array", "items": { "type": "string" } },
+    "job_id": { "type": "string" },
+    "status": {
+      "type": "string",
+      "enum": [
+        "planned",
+        "cost_checked",
+        "submitted",
+        "polling",
+        "downloaded",
+        "verified",
+        "rejected",
+        "failed",
+        "blocked"
+      ]
+    },
+    "result_path": { "type": "string" },
+    "probe": {
+      "type": "object",
+      "properties": {
+        "duration_s": { "type": "number" },
+        "width": { "type": "integer" },
+        "height": { "type": "integer" },
+        "audio_streams": { "type": "integer" },
+        "sha256": { "type": "string" }
+      }
+    },
+    "cost": {
+      "type": ["number", "string"],
+      "description": "observed cost or 'unknown'"
+    },
+    "attempt": { "type": "integer", "minimum": 1 },
+    "failure_class": {
+      "type": "string",
+      "enum": [
+        "5xx",
+        "timeout",
+        "empty_result",
+        "tiny_download",
+        "unknown_parameter",
+        "insufficient_credits",
+        "policy_refusal",
+        "identity_drift",
+        "bad_motion",
+        "other"
+      ]
+    },
+    "ts": { "type": "string", "format": "date-time" }
+  }
+}

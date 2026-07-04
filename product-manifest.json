@@ -1,0 +1,92 @@
+{
+  "product": "vertical-series-factory",
+  "version": "1.0.0",
+  "created": "2026-07-04",
+  "command_surface": {
+    "deterministic_cli": "bin/vsf",
+    "cli_commands": [
+      "init",
+      "adopt",
+      "status",
+      "next",
+      "validate",
+      "gate",
+      "ledger",
+      "qc-probe",
+      "signoff-check"
+    ],
+    "stage_commands": [
+      "INIT",
+      "BIBLE",
+      "CAST",
+      "SEASON",
+      "EPISODE",
+      "SIGNOFF",
+      "PRODUCE",
+      "QC",
+      "REVISE",
+      "PACKAGE",
+      "CONTINUE",
+      "LEARN"
+    ],
+    "stage_contract": "COMMANDS.md"
+  },
+  "schemas": {
+    "series_request": "schemas/series-request.schema.json",
+    "episode": "schemas/episode.schema.json",
+    "qc_report": "schemas/qc-report.schema.json",
+    "production_job": "schemas/production-job.schema.json",
+    "series_manifest": "schemas/series-manifest.schema.json"
+  },
+  "tool_adapters": {
+    "video": {
+      "primary": "higgsfield-cli",
+      "model": "seedance_2_0",
+      "adapter": "adapters/higgsfield-cli.md",
+      "fallback": "adapters/higgsfield-mcp.md"
+    },
+    "image": {
+      "primary": "gpt-image-2 via codex responses API",
+      "adapter": "adapters/image-generation.md"
+    },
+    "audio": {
+      "vo": "elevenlabs",
+      "music": "suno",
+      "adapter": "adapters/audio-generation.md"
+    },
+    "edit": { "primary": "ffmpeg", "notes": "deterministic assembly only" }
+  },
+  "model_assumptions": {
+    "judgment": "premium lane (Fable): grilling, beat sheets, doctrine, judge panels, hero-asset verdicts",
+    "volume": "codex exec gpt-5.5 (free quota): mass rewrites, mass QC reads, lint passes; mechanical checker written BEFORE dispatch",
+    "no_llm": "plain python: batching, parsing, manifests, contact sheets, acceptance checks"
+  },
+  "gates": {
+    "A": "series signoff — SIGNOFF_PACKET.md approved by owner before any credit spend",
+    "B": "episode production — approved scope only; hard-stop on auth/credits/repeated-QC-fail",
+    "C": "publish — draft only, never send"
+  },
+  "clip_grid_seconds": 15,
+  "aspect_default": "9:16",
+  "state_machine": [
+    "briefed",
+    "bibled",
+    "cast_locked",
+    "slated",
+    "scripted",
+    "boarded",
+    "signed_off",
+    "generated",
+    "mixed",
+    "assembled",
+    "qc_passed",
+    "packaged",
+    "released"
+  ],
+  "ledgers": {
+    "series_index": "ledgers/series-index.json",
+    "production": "ledgers/production-ledger.jsonl",
+    "retake": "ledgers/retake-ledger.jsonl",
+    "learning": "ledgers/learning-ledger.md"
+  }
+}

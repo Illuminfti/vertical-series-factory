@@ -1,0 +1,73 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "vsf/episode",
+  "title": "Episode beat/production record (06-writing/episode-NNN/episode.json)",
+  "type": "object",
+  "required": [
+    "episode",
+    "title",
+    "logline",
+    "hook_type",
+    "cliffhanger_verbatim",
+    "clips",
+    "state"
+  ],
+  "properties": {
+    "episode": { "type": "integer", "minimum": 1 },
+    "title": { "type": "string" },
+    "logline": { "type": "string", "minLength": 40 },
+    "setting": { "type": "array", "items": { "type": "string" } },
+    "cast": { "type": "array", "items": { "type": "string" } },
+    "hook_type": {
+      "type": "string",
+      "description": "from the hook taxonomy; checker enforces no consecutive repeats"
+    },
+    "hook_0_2s": { "type": "string" },
+    "cliffhanger_verbatim": { "type": "string", "minLength": 10 },
+    "midpoint_turn": { "type": "string" },
+    "next_episode_pressure": { "type": "string" },
+    "canon_source": { "type": "string" },
+    "state": {
+      "type": "string",
+      "enum": [
+        "briefed",
+        "slated",
+        "scripted",
+        "boarded",
+        "signed_off",
+        "generated",
+        "mixed",
+        "assembled",
+        "qc_passed",
+        "packaged",
+        "released"
+      ]
+    },
+    "clips": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": ["clip", "time", "beat", "retention_function"],
+        "properties": {
+          "clip": { "type": "string", "pattern": "^c[0-9]{2}$" },
+          "time": { "type": "string", "description": "e.g. 0:00-0:15" },
+          "beat": { "type": "string" },
+          "visual": { "type": "string" },
+          "audio": { "type": "string" },
+          "retention_function": {
+            "type": "string",
+            "enum": ["hook", "friction", "spike", "button", "montage"]
+          },
+          "elements": {
+            "type": "array",
+            "items": { "type": "string" },
+            "description": "@element refs"
+          },
+          "hero": { "type": "boolean", "default": false },
+          "state": { "type": "string" }
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,535 @@
+#!/usr/bin/env python3
+"""vsf — Vertical Series Factory deterministic CLI.
+
+State, gates, validation, probes, ledgers. LLM stage work (BIBLE, EPISODE, ...)
+is executed by skills/ per COMMANDS.md; vsf tracks it and tells you what's next.
+
+Single-writer discipline: exclusive flock on ledgers/.vsf.lock for every write;
+writes are temp-file -> atomic rename (pattern proven in infinite-idol-series).
+"""
+import argparse
+import datetime
+import fcntl
+import hashlib
+import json
+import os
+import re
+import subprocess
+import sys
+
+FACTORY = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+LEDGERS = os.path.join(FACTORY, "ledgers")
+INDEX = os.path.join(LEDGERS, "series-index.json")
+PROD_LEDGER = os.path.join(LEDGERS, "production-ledger.jsonl")
+RETAKE_LEDGER = os.path.join(LEDGERS, "retake-ledger.jsonl")
+LOCKFILE = os.path.join(LEDGERS, ".vsf.lock")
+SCHEMAS = os.path.join(FACTORY, "schemas")
+
+STAGE_FLOW = [
+    # state reached, next stage command, what it changes, proof
+    ("briefed", "BIBLE", "writes 01-bible/{series-bible.md,style-bible.md}, seeds continuity-ledger.json",
+     "bible answers showrunner acceptance gate; style map has forbidden_direct_copies"),
+    ("bibled", "CAST", "writes 03-characters/*/profile.md + reference-prompts.md, 04-locations/, 05-props/",
+     "owner approves hero sheets -> vsf gate <slug> cast --approve"),
+    ("cast_locked", "SEASON", "writes 06-writing/season-beat-sheet.md + payoff schedule",
+     "checks/check_beat_sheet.py passes; owner G1 recorded"),
+    ("slated", "EPISODE 1", "writes 06-writing/episode-001/, 07-storyboards/episode-001/, 09-audio/episode-001/",
+     "checks/check_script.py passes on episode-001"),
+    ("scripted", "EPISODE (storyboard half)", "writes 07-storyboards/episode-NNN/{storyboard.md,shot-list.json,panel-prompts.md}",
+     "shot-list.json parses; every clip has start/end frame prompts"),
+    ("boarded", "SIGNOFF", "writes SIGNOFF_PACKET.md; live cost probe or 'unknown'+reason",
+     "vsf signoff-check <slug> passes"),
+    ("signed_off", "PRODUCE <scope>", "uploads refs, submits jobs, downloads clips + receipts",
+     "every clip has qc-probe sidecar; production-ledger rows appended"),
+    ("generated", "QC <scope>", "writes 12-qc/episode-NNN/qc-report.{md,json} + contact sheet",
+     "qc-report.json validates; verdict PASS"),
+    ("qc_passed", "PACKAGE <scope>", "writes 11-edits/episode-NNN/final.mp4 + 13-publish/ drafts",
+     "final MP4 ffprobe receipt; publish packet drafted NOT sent"),
+    ("packaged", "CONTINUE or LEARN", "extends slate from continuity ledger / promotes lessons into skills/",
+     "continuity-ledger.json updated; learning-ledger.md diff"),
+]
+ROLLBACK = "git -C {factory} checkout -- series/{slug}/ (text) | delete paths listed in production-ledger receipts (media)"
+
+
+class locked:
+    def __enter__(self):
+        os.makedirs(LEDGERS, exist_ok=True)
+        self.fh = open(LOCKFILE, "w")
+        fcntl.flock(self.fh, fcntl.LOCK_EX)
+        return self
+
+    def __exit__(self, *exc):
+        fcntl.flock(self.fh, fcntl.LOCK_UN)
+        self.fh.close()
+
+
+def now():
+    return datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+
+
+def atomic_write(path, text):
+    tmp = path + ".tmp"
+    with open(tmp, "w") as f:
+        f.write(text)
+    os.replace(tmp, path)
+
+
+def load_json(path, default=None):
+    if not os.path.exists(path):
+        return default
+    with open(path) as f:
+        return json.load(f)
+
+
+def load_index():
+    return load_json(INDEX, {"version": 1, "updated": None, "series": {}})
+
+
+def save_index(idx):
+    idx["updated"] = now()
+    atomic_write(INDEX, json.dumps(idx, indent=2, ensure_ascii=False) + "\n")
+
+
+def series_dir(slug):
+    return os.path.join(FACTORY, "series", slug)
+
+
+def load_manifest(slug):
+    return load_json(os.path.join(series_dir(slug), "series-manifest.json"))
+
+
+def save_manifest(slug, m):
+    m["updated"] = now()
+    atomic_write(os.path.join(series_dir(slug), "series-manifest.json"),
+                 json.dumps(m, indent=2, ensure_ascii=False) + "\n")
+
+
+def sha256_file(path):
+    h = hashlib.sha256()
+    with open(path, "rb") as f:
+        for chunk in iter(lambda: f.read(1 << 20), b""):
+            h.update(chunk)
+    return h.hexdigest()
+
+
+def die(msg, code=1):
+    print(f"ERROR: {msg}", file=sys.stderr)
+    sys.exit(code)
+
+
+# ---------- commands ----------
+
+def cmd_init(args):
+    """Create a series instance skeleton from a slug + title (operator fills brief)."""
+    slug = args.slug
+    if not re.match(r"^[a-z0-9][a-z0-9-]{1,48}$", slug):
+        die("slug must be kebab-case")
+    root = series_dir(slug)
+    if os.path.exists(root):
+        die(f"series/{slug} already exists")
+    for d in ["00-brief", "01-bible", "02-skills", "03-characters", "04-locations",
+              "05-props", "06-writing", "07-storyboards", "08-assets", "09-audio",
+              "10-video", "11-edits", "12-qc", "13-publish", "14-learning"]:
+        os.makedirs(os.path.join(root, d), exist_ok=True)
+    with locked():
+        manifest = {
+            "slug": slug, "title": args.title or slug, "state": "briefed",
+            "created": now(), "episode_count": args.episodes,
+            "episode_duration_seconds": args.duration,
+            "clips_per_episode": args.duration // 15,
+            "last_successful_gate": None,
+            "gates": {"A_series_signoff": {"status": "not_reached"},
+                      "B_production_scope": {"status": "not_reached"},
+                      "C_publish": {"status": "not_reached", "scope": "draft-only, never send"}},
+            "owner_gates_log": [], "blockers": [],
+        }
+        save_manifest(slug, manifest)
+        idx = load_index()
+        idx["series"][slug] = {"title": manifest["title"], "status": "briefed",
+                               "root": f"series/{slug}", "adopted": False,
+                               "episode_count": args.episodes, "last_successful_gate": None,
+                               "created": manifest["created"]}
+        save_index(idx)
+    print(f"created series/{slug} (state=briefed)")
+    print("next: write 00-brief/{user-request.md,normalized-input.yaml,assumptions.md} "
+          f"then `vsf validate {slug}`")
+
+
+def cmd_adopt(args):
+    """Register an existing (pre-factory) production without moving files."""
+    slug, root = args.slug, os.path.abspath(args.root)
+    if not os.path.isdir(root):
+        die(f"root not found: {root}")
+    sdir = series_dir(slug)
+    os.makedirs(os.path.join(sdir, "00-brief"), exist_ok=True)
+    with locked():
+        manifest = {
+            "slug": slug, "title": args.title or slug, "state": "adopted",
+            "created": now(), "adopted_root": root,
+            "episode_count": args.episodes, "episode_duration_seconds": args.duration,
+            "clips_per_episode": args.duration // 15,
+            "last_successful_gate": args.last_gate,
+            "gates": {"A_series_signoff": {"status": "approved", "evidence": args.gate_evidence or "pre-factory owner gate"},
+                      "B_production_scope": {"status": "blocked" if args.blocker else "not_reached"},
+                      "C_publish": {"status": "not_reached", "scope": "draft-only, never send"}},
+            "owner_gates_log": [], "blockers": [args.blocker] if args.blocker else [],
+        }
+        save_manifest(slug, manifest)
+        idx = load_index()
+        idx["series"][slug] = {"title": manifest["title"], "status": "adopted",
+                               "root": root, "adopted": True,
+                               "episode_count": args.episodes,
+                               "last_successful_gate": args.last_gate, "created": manifest["created"]}
+        save_index(idx)
+    print(f"adopted {slug} -> {root} (bridge contract: series/{slug}/bridge.md)")
+
+
+def adopted_state(root):
+    """Best-effort state summary from an adopted root's native manifest."""
+    ep_json = os.path.join(root, "pipeline", "episodes.json")
+    m = load_json(ep_json)
+    if not m:
+        return None
+    summary = m.get("summary")
+    if summary:
+        return summary
+    counts = {}
+    for ep in m.get("episodes", []):
+        for c in ep.get("clips", []):
+            counts[c.get("state", "?")] = counts.get(c.get("state", "?"), 0) + 1
+    return counts
+
+
+def cmd_status(args):
+    idx = load_index()
+    slugs = [args.series] if args.series else sorted(idx["series"])
+    for slug in slugs:
+        e = idx["series"].get(slug) or die(f"unknown series: {slug}")
+        man = load_manifest(slug) or {}
+        print(f"== {slug} — {e['title']}")
+        print(f"   state={man.get('state', e['status'])} adopted={e.get('adopted', False)} "
+              f"episodes={e.get('episode_count')} last_gate={man.get('last_successful_gate')}")
+        blockers = man.get("blockers") or []
+        if blockers:
+            print(f"   BLOCKED: {'; '.join(blockers)}")
+        if e.get("adopted"):
+            s = adopted_state(e["root"])
+            if s:
+                print(f"   native clip states: {json.dumps(s)}")
+        gates = man.get("gates", {})
+        for g, v in gates.items():
+            print(f"   gate {g}: {v.get('status')}" + (f" ({v.get('scope')})" if v.get("scope") else ""))
+
+
+def cmd_next(args):
+    slug = args.series or _only_series()
+    man = load_manifest(slug) or die(f"no manifest for {slug}")
+    state = man.get("state")
+    if man.get("blockers"):
+        print(f"BLOCKED: {'; '.join(man['blockers'])}")
+        print("next command: resolve the blocker above, then re-run `vsf next`.")
+    if state == "adopted":
+        idx = load_index()
+        root = idx["series"][slug]["root"]
+        print(f"adopted instance — native state: {json.dumps(adopted_state(root))}")
+        print(f"contract: series/{slug}/bridge.md maps native pipeline onto PRODUCE/QC/PACKAGE.")
+        return
+    for reached, nxt, changes, proof in STAGE_FLOW:
+        if state == reached:
+            print(f"next: {nxt}")
+            print(f"changes: {changes}")
+            print(f"proof: {proof}")
+            print(f"rollback: {ROLLBACK.format(factory=FACTORY, slug=slug)}")
+            return
+    print(f"state={state}: no automatic next step (terminal or unknown); see COMMANDS.md")
+
+
+def _only_series():
+    idx = load_index()
+    non_adopted = [s for s, e in idx["series"].items() if not e.get("adopted")]
+    if len(non_adopted) == 1:
+        return non_adopted[0]
+    die("multiple series; pass --series <slug>")
+
+
+def cmd_set_state(args):
+    order = [s for s, *_ in STAGE_FLOW] + ["released"]
+    if args.state not in order and args.state != "adopted":
+        die(f"unknown state {args.state}; valid: {order}")
+    with locked():
+        man = load_manifest(args.series) or die(f"no manifest for {args.series}")
+        man["state"] = args.state
+        save_manifest(args.series, man)
+        idx = load_index()
+        idx["series"][args.series]["status"] = args.state
+        save_index(idx)
+    print(f"{args.series} -> {args.state}")
+
+
+def cmd_gate(args):
+    gate_key = {"A": "A_series_signoff", "B": "B_production_scope", "C": "C_publish",
+                "cast": "cast", "G1": "G1"}.get(args.gate, args.gate)
+    with locked():
+        man = load_manifest(args.series) or die(f"no manifest for {args.series}")
+        if args.approve or args.deny:
+            ruling = "approved" if args.approve else "denied"
+            if gate_key in man.get("gates", {}):
+                man["gates"][gate_key]["status"] = ruling
+                man["gates"][gate_key]["approved_at"] = now()
+                if args.scope:
+                    man["gates"][gate_key]["scope"] = args.scope
+            man.setdefault("owner_gates_log", []).append(
+                {"gate": args.gate, "ruling": ruling + (f" scope={args.scope}" if args.scope else ""),
+                 "date": now(), "evidence": args.evidence or ""})
+            if gate_key == "A_series_signoff" and args.approve:
+                man["state"] = "signed_off"
+                man["last_successful_gate"] = "A"
+            save_manifest(args.series, man)
+            print(f"gate {args.gate}: {ruling}")
+        else:
+            print(json.dumps(man.get("gates", {}), indent=2))
+            for row in man.get("owner_gates_log", []):
+                print(f"  {row['date']} {row['gate']}: {row['ruling']}")
+
+
+def cmd_ledger(args):
+    row = json.loads(args.event)
+    row.setdefault("ts", now())
+    row.setdefault("series", args.series)
+    target = RETAKE_LEDGER if args.retake else PROD_LEDGER
+    try:
+        import jsonschema
+        schema = load_json(os.path.join(SCHEMAS, "production-job.schema.json"))
+        if not args.retake and schema and not args.no_validate:
+            jsonschema.validate(row, schema)
+    except ImportError:
+        pass
+    with locked():
+        with open(target, "a") as f:
+            f.write(json.dumps(row, ensure_ascii=False) + "\n")
+    print(f"appended -> {os.path.relpath(target, FACTORY)}")
+
+
+def cmd_validate(args):
+    import jsonschema
+    slug = args.series
+    sdir = series_dir(slug)
+    man = load_manifest(slug) or die(f"no manifest for {slug}")
+    errors, checks = [], []
+
+    def check(name, ok, detail=""):
+        checks.append((name, ok, detail))
+        if not ok:
+            errors.append(name + (f": {detail}" if detail else ""))
+
+    schema = load_json(os.path.join(SCHEMAS, "series-manifest.schema.json"))
+    try:
+        jsonschema.validate(man, schema)
+        check("series-manifest schema", True)
+    except jsonschema.ValidationError as e:
+        check("series-manifest schema", False, e.message)
+
+    if man.get("adopted_root"):
+        check("adopted root exists", os.path.isdir(man["adopted_root"]))
+        check("bridge.md present", os.path.exists(os.path.join(sdir, "bridge.md")))
+    else:
+        ni = os.path.join(sdir, "00-brief", "normalized-input.yaml")
+        if os.path.exists(ni):
+            import yaml
+            try:
+                data = yaml.safe_load(open(ni))
+                req = data.get("series_request", data)
+                jsonschema.validate(req, load_json(os.path.join(SCHEMAS, "series-request.schema.json")))
+                check("normalized-input schema", True)
+                grid = req.get("clip_grid_seconds", 15)
+                check("duration on clip grid", req["episode_duration_seconds"] % grid == 0)
+            except Exception as e:
+                check("normalized-input schema", False, str(e)[:200])
+            check("assumptions.md present",
+                  os.path.exists(os.path.join(sdir, "00-brief", "assumptions.md")))
+        else:
+            check("normalized-input.yaml present", False)
+        # per-state artifact expectations
+        state = man.get("state")
+        order = [s for s, *_ in STAGE_FLOW]
+        reached = order.index(state) if state in order else -1
+        expect = [
+            ("bibled", "01-bible/series-bible.md"), ("bibled", "01-bible/style-bible.md"),
+            ("bibled", "01-bible/continuity-ledger.json"),
+            ("cast_locked", "03-characters"), ("slated", "06-writing/season-beat-sheet.md"),
+            ("scripted", "06-writing/episode-001/script.md"),
+            ("boarded", "07-storyboards/episode-001/shot-list.json"),
+            ("boarded", "SIGNOFF_PACKET.md"),
+        ]
+        for st, rel in expect:
+            if reached >= order.index(st):
+                p = os.path.join(sdir, rel)
+                ok = os.path.exists(p) and (os.path.isdir(p) and os.listdir(p) or os.path.isfile(p) and os.path.getsize(p) > 0)
+                check(f"{rel} exists (state>={st})", bool(ok))
+        cl = os.path.join(sdir, "01-bible", "continuity-ledger.json")
+        if os.path.exists(cl):
+            try:
+                json.load(open(cl))
+                check("continuity-ledger parses", True)
+            except Exception as e:
+                check("continuity-ledger parses", False, str(e)[:120])
+        sl = os.path.join(sdir, "07-storyboards", "episode-001", "shot-list.json")
+        if os.path.exists(sl):
+            try:
+                json.load(open(sl))
+                check("shot-list parses", True)
+            except Exception as e:
+                check("shot-list parses", False, str(e)[:120])
+
+    for name, ok, detail in checks:
+        print(f"  [{'PASS' if ok else 'FAIL'}] {name}" + (f" — {detail}" if detail and not ok else ""))
+    if errors:
+        die(f"{len(errors)} validation failure(s)")
+    print(f"OK: {slug} valid at state={man.get('state')}")
+
+
+def cmd_qc_probe(args):
+    path = args.file
+    if not os.path.exists(path):
+        die(f"no such file: {path}")
+    out = subprocess.run(
+        ["ffprobe", "-v", "error", "-print_format", "json", "-show_format", "-show_streams", path],
+        capture_output=True, text=True)
+    if out.returncode != 0:
+        die(f"ffprobe failed: {out.stderr.strip()[:300]}")
+    probe = json.loads(out.stdout)
+    vstreams = [s for s in probe.get("streams", []) if s.get("codec_type") == "video"]
+    astreams = [s for s in probe.get("streams", []) if s.get("codec_type") == "audio"]
+    w = vstreams[0]["width"] if vstreams else None
+    h = vstreams[0]["height"] if vstreams else None
+    receipt = {
+        "path": os.path.abspath(path), "sha256": sha256_file(path),
+        "bytes": os.path.getsize(path),
+        "duration_s": float(probe.get("format", {}).get("duration", 0) or 0),
+        "width": w, "height": h, "audio_streams": len(astreams), "ts": now(),
+    }
+    ok = True
+    if args.expect:
+        aw, ah = (int(x) for x in args.expect.split(":"))
+        if not w or not h or w * ah != h * aw:
+            ok = False
+            receipt["aspect_fail"] = f"expected {args.expect}, got {w}x{h}"
+    if args.min_duration and receipt["duration_s"] < args.min_duration:
+        ok = False
+        receipt["duration_fail"] = f"{receipt['duration_s']} < {args.min_duration}"
+    receipt["verdict"] = "PASS" if ok else "FAIL"
+    sidecar = path + ".receipt.json"
+    atomic_write(sidecar, json.dumps(receipt, indent=2) + "\n")
+    print(json.dumps(receipt, indent=2))
+    sys.exit(0 if ok else 2)
+
+
+SIGNOFF_SECTIONS = [
+    "## Normalized input", "## Series bible summary", "## Style bible summary",
+    "## Characters", "## Episode slate", "## Episode 1", "## Production cost",
+    "## Risks", "## Approval",
+]
+
+
+def cmd_signoff_check(args):
+    slug = args.series
+    sdir = series_dir(slug)
+    packet = os.path.join(sdir, "SIGNOFF_PACKET.md")
+    if not os.path.exists(packet):
+        die("SIGNOFF_PACKET.md missing")
+    text = open(packet).read()
+    missing = [s for s in SIGNOFF_SECTIONS if s not in text]
+    for s in SIGNOFF_SECTIONS:
+        print(f"  [{'PASS' if s in text else 'FAIL'}] section {s!r}")
+    ep1 = os.path.join(sdir, "06-writing", "episode-001", "script.md")
+    board = os.path.join(sdir, "07-storyboards", "episode-001", "shot-list.json")
+    for label, p in [("episode-001 script", ep1), ("episode-001 shot-list", board)]:
+        ok = os.path.exists(p) and os.path.getsize(p) > 0
+        print(f"  [{'PASS' if ok else 'FAIL'}] {label} on disk")
+        if not ok:
+            missing.append(label)
+    cost_ok = re.search(r"## Production cost.*?\n.*?\S", text, re.S) is not None
+    if "unknown" in text.split("## Production cost")[-1][:400].lower():
+        print("  [NOTE] cost = unknown (reason must be stated in packet)")
+    if missing:
+        die(f"signoff packet incomplete: {missing}")
+    with locked():
+        man = load_manifest(slug)
+        if man:
+            man["gates"]["A_series_signoff"]["status"] = "packet_ready"
+            man["gates"]["A_series_signoff"]["evidence"] = packet
+            save_manifest(slug, man)
+    print(f"OK: signoff packet complete. Awaiting owner: vsf gate {slug} A --approve --scope '<scope>'")
+
+
+def main():
+    p = argparse.ArgumentParser(prog="vsf")
+    sub = p.add_subparsers(dest="cmd", required=True)
+
+    s = sub.add_parser("init", help="create a new series instance skeleton")
+    s.add_argument("slug")
+    s.add_argument("--title")
+    s.add_argument("--episodes", type=int, default=8)
+    s.add_argument("--duration", type=int, default=60)
+    s.set_defaults(fn=cmd_init)
+
+    s = sub.add_parser("adopt", help="register an existing production root")
+    s.add_argument("slug")
+    s.add_argument("--root", required=True)
+    s.add_argument("--title")
+    s.add_argument("--episodes", type=int, required=True)
+    s.add_argument("--duration", type=int, default=75)
+    s.add_argument("--last-gate", dest="last_gate")
+    s.add_argument("--gate-evidence", dest="gate_evidence")
+    s.add_argument("--blocker")
+    s.set_defaults(fn=cmd_adopt)
+
+    s = sub.add_parser("status")
+    s.add_argument("--series")
+    s.set_defaults(fn=cmd_status)
+
+    s = sub.add_parser("next")
+    s.add_argument("--series")
+    s.set_defaults(fn=cmd_next)
+
+    s = sub.add_parser("set-state")
+    s.add_argument("series")
+    s.add_argument("state")
+    s.set_defaults(fn=cmd_set_state)
+
+    s = sub.add_parser("gate")
+    s.add_argument("series")
+    s.add_argument("gate", help="A|B|C|cast|G1|...")
+    s.add_argument("--approve", action="store_true")
+    s.add_argument("--deny", action="store_true")
+    s.add_argument("--scope")
+    s.add_argument("--evidence")
+    s.set_defaults(fn=cmd_gate)
+
+    s = sub.add_parser("ledger")
+    s.add_argument("series")
+    s.add_argument("event", help="JSON row (production-job schema)")
+    s.add_argument("--retake", action="store_true")
+    s.add_argument("--no-validate", action="store_true")
+    s.set_defaults(fn=cmd_ledger)
+
+    s = sub.add_parser("validate")
+    s.add_argument("series")
+    s.set_defaults(fn=cmd_validate)
+
+    s = sub.add_parser("qc-probe")
+    s.add_argument("file")
+    s.add_argument("--expect", help="aspect like 9:16")
+    s.add_argument("--min-duration", type=float)
+    s.set_defaults(fn=cmd_qc_probe)
+
+    s = sub.add_parser("signoff-check")
+    s.add_argument("series")
+    s.set_defaults(fn=cmd_signoff_check)
+
+    args = p.parse_args()
+    args.fn(args)
+
+
+if __name__ == "__main__":
+    main()
