@@ -9,15 +9,22 @@ Trigger: EPISODE <n> after script passes checks; REVISE on board-stage fails.
 - `shot-list.json` — machine-readable, drives the image batcher directly.
 - `panel-prompts.md` — image-gen-ready prompt per panel/start-frame.
 - Opening frame prompt (the thumb-stopper) + ending frame prompt (the held pose).
-- Optional: 12-panel board-sheet prompt per 15s clip (annotation grammar:
-  red=body, blue=camera, green=framing, orange=lighting, purple=emotion).
+- 12-panel board-sheet prompt per 15s clip, generated as ONE 1536x1024 image:
+  4x3 grid, large panel numbers, minimal annotations (≤1 red motion arrow +
+  ≤1 three-word blue camera tag per panel — the generation prompt carries the
+  authoritative beat text keyed to panel numbers; dense in-image text is a
+  garble/QC liability, not extra control).
 
 ## Conditioning strategy A/B (decide at pilot, Gate G2)
 
-A: single start-frame per clip (i2v). B: annotated board sheet per clip executed
-inside one generation. Run the pilot both ways on ONE episode before committing
-the season — skipping this A/B means learning your conditioning strategy after
-burning the season's credits (observed risk).
+A: single start-frame per clip (i2v, frame-0 lock). B: 12-panel board sheet
+attached as a @reference asset (NEVER as first frame — annotations would enter
+the video) + char ref pack, beats quoted in the prompt. Run the pilot both ways
+on ONE episode before committing the season — skipping this A/B means learning
+your conditioning strategy after burning the season's credits (observed risk).
+An owner ruling may waive the pilot (Infinite Idol: B committed 2026-07-06,
+pilot waived, deviation logged; ep01 batch doubles as the shakedown — promote
+its result into this skill when it lands).
 
 ## Shot rules (binding)
 
