@@ -7,11 +7,17 @@ doctrine). This adapter is the factory-facing operational summary.
 ## Capabilities the factory exploits
 
 - **Board-sheet conditioning (strategy B — Infinite Idol committed, owner
-  ruling 2026-07-06)**: the per-clip 12-panel board sheet rides as a @reference
-  asset (`@board`), NEVER as first frame (annotations would enter the video);
-  the prompt quotes the 12 beats keyed to panel numbers; char ref pack + location
-  board fill the remaining image slots. Slot budget per call: 1 board + ≤4
-  identity/location refs leaves headroom inside the 9-image cap.
+  ruling 2026-07-06)**: the per-clip 6-panel text-free board sheet rides as a
+  @reference asset (`@board`) with its role stated in-prompt ("storyboard for
+  shot order only — present all frame compositions in strict predefined
+  order", per ByteDance's documented multi-panel pattern), NEVER as first
+  frame. The prompt carries numbered Shot 1..6 blocks (camera + action +
+  spatial change + audio; NO per-shot timing — officially unstable). Asset
+  budget per call (official rec 4-5, NOT the 9-slot max): @board + headshot +
+  full-body of the lead + audio. Multi-view character sheets are
+  CONTRAINDICATED as refs (model reads views as multiple subjects → twins/ID
+  drift; verified 2026-07-06) — build per-character headshot+full-body crop
+  packs for video calls; keep >4 reference people out of any single call.
 - **i2v first-frame lock** — storyboard start-frame becomes the clip's frame 0
   (conditioning strategy A — archived for II, available to new series). **FLF2V**
   first+last frame anchors — the P4/P5 contact-and-hands dodge: anchor both
@@ -19,10 +25,9 @@ doctrine). This adapter is the factory-facing operational summary.
 - **Reference assets**: up to 9 images + 3 videos + 3 audio clips per generation,
   tagged in-prompt with `@` syntax — character sheets + location board + masters;
   name the order in the prompt ("Image 1 = …").
-- **Multi-shot in one clip**: ~5 labeled shot blocks max with natural cuts —
-  the factory standard is ≤3 (skill 08). Board-sheet beats are finer-grained
-  than shot blocks; whether Seedance honors 12-beat density is unproven — the
-  ep01 shakedown measures it.
+- **Multi-shot in one clip**: numbered shot blocks; official worked examples
+  top out at ~6 shots per 15s (verified 2026-07-06) — treat 6 as the ceiling,
+  3-6 as the working band. Board panels map 1:1 to shot blocks.
 - **Native audio**: lip-synced dialogue (IPA per line), SFX on cue. II ruling
   2026-07-06: dialogue clips attach ElevenLabs voice-locked line audio as refs
   with native audio ON (lip-sync is unfixable in post); non-dialogue clips keep

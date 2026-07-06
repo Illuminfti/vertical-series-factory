@@ -9,17 +9,20 @@ Trigger: EPISODE <n> after script passes checks; REVISE on board-stage fails.
 - `shot-list.json` — machine-readable, drives the image batcher directly.
 - `panel-prompts.md` — image-gen-ready prompt per panel/start-frame.
 - Opening frame prompt (the thumb-stopper) + ending frame prompt (the held pose).
-- 12-panel board-sheet prompt per 15s clip, generated as ONE 1536x1024 image:
-  4x3 grid, large panel numbers, minimal annotations (≤1 red motion arrow +
-  ≤1 three-word blue camera tag per panel — the generation prompt carries the
-  authoritative beat text keyed to panel numbers; dense in-image text is a
-  garble/QC liability, not extra control).
+- 6-panel board-sheet prompt per 15s clip, generated as ONE portrait image:
+  3x2 grid of 9:16 panels, ZERO text or markings (no numbers, arrows, tags —
+  verified 2026-07-06: any text in Seedance reference images leaks into the
+  video as subtitles; portrait output leaks worst). Panel order = reading
+  order; ALL direction lives in the prompt's numbered shot-blocks. ~6
+  beats/15s is the officially demonstrated ceiling — denser boards (12-panel)
+  have no verified adherence (the one success report was refuted 0-3).
 
 ## Conditioning strategy A/B (decide at pilot, Gate G2)
 
-A: single start-frame per clip (i2v, frame-0 lock). B: 12-panel board sheet
-attached as a @reference asset (NEVER as first frame — annotations would enter
-the video) + char ref pack, beats quoted in the prompt. Run the pilot both ways
+A: single start-frame per clip (i2v, frame-0 lock). B: 6-panel text-free board
+sheet attached as a @reference asset (NEVER as first frame — any in-image text
+leaks into the video) + headshot/full-body char refs, numbered shot-blocks in
+the prompt. Run the pilot both ways
 on ONE episode before committing the season — skipping this A/B means learning
 your conditioning strategy after burning the season's credits (observed risk).
 An owner ruling may waive the pilot (Infinite Idol: B committed 2026-07-06,
