@@ -1,0 +1,9 @@
+__pycache__/
+*.pyc
+.DS_Store
+
+# Generated media is large — commit receipts, not binaries (delete these lines
+# if you want media in your fork's history)
+series/*/10-video/*/clips/
+series/*/11-edits/*/final.mp4
+series/*/09-audio/*/stems/
